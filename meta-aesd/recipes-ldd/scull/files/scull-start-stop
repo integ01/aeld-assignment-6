@@ -2,7 +2,7 @@
 
 FILES="     0 0         1 1         2 2        3 3"
 DEVICE="scull"
-SECTION="misc"
+SECTION="updates"
 MODE="664"
 
 INSMOD=/sbin/insmod; # use /sbin/modprobe if you prefer
@@ -73,7 +73,7 @@ function load_device () {
     if [ "$devpath" != "$DEVICE" ]; then
         echo -n " (loading file $devpath)"
     fi
-
+    echo "dev path: ${devpath}"
     if $INSMOD $devpath; then
         MAJOR=`awk "\\$2==\"$DEVICE\" {print \\$1}" /proc/devices`
         remove_files $FILES
