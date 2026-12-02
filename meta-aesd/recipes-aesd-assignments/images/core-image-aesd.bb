@@ -14,5 +14,7 @@ EXTRA_IMAGE_FEATURES:append = " allow-root-login"
 # Build an ext4 image for ease of use with runqemu
 IMAGE_FSTYPES:append = " ext4"
 
-#TODO: remove comment here to add to your image
+# add my images
 CORE_IMAGE_EXTRA_INSTALL += "aesd-assignments"
+CORE_IMAGE_EXTRA_INSTALL += "scull"
+CORE_IMAGE_EXTRA_INSTALL += "misc-modules"

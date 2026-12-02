@@ -1,0 +1,75 @@
+#!/bin/sh
+### BEGIN INIT INFO
+# Provides:          misc-modules
+# Required-Start:    $local_fs
+# Required-Stop:     $local_fs
+# Default-Start:     2 3 4 5
+# Default-Stop:      0 1 6
+# Short-Description: Load/unload LDD3 misc-modules and create device nodes
+### END INIT INFO
+
+# Modules loaded at boot. Do NOT add "hello" here: the autotest runs
+# "modprobe hello" and checks dmesg for its message, which would not
+# appear if hello were already loaded.
+MODULES="hello faulty"
+
+# Support read/write for owner and group, read only for everyone
+mode="664"
+
+# Group: since distributions do it differently, look for wheel or use staff
+if grep -q '^staff:' /etc/group; then
+  group="staff"
+else
+  group="wheel"
+fi
+
+# Based on misc-modules/module_load
+module_load() {
+  module=$1
+  device=$1
+
+  echo "Loading ${module}"
+  modprobe ${module} || return 1
+
+  # Get the major number (allocated by the driver) from /proc/devices
+  major=$(awk "\$2==\"${module}\" {print \$1}" /proc/devices)
+  if [ -n "${major}" ]; then
+    rm -f /dev/${device}
+    mknod /dev/${device} c ${major} 0
+    chgrp ${group} /dev/${device}
+    chmod ${mode} /dev/${device}
+  else
+    echo "No device found in /proc/devices for driver ${module} (this driver may not allocate a device)"
+  fi
+}
+
+# Based on misc-modules/module_unload
+module_unload() {
+  module=$1
+  device=$1
+
+  echo "Unloading ${module}"
+  rmmod ${module} || return 1
+  rm -f /dev/${device}
+}
+
+rc=0
+case "$1" in
+start)
+  for m in ${MODULES}; do module_load ${m} || rc=1; done
+  ;;
+stop)
+  for m in ${MODULES}; do module_unload ${m} || rc=1; done
+  ;;
+restart)
+  $0 stop
+  $0 start
+  rc=$?
+  ;;
+*)
+  echo "Usage: $0 {start|stop|restart}"
+  exit 1
+  ;;
+esac
+
+exit ${rc}
