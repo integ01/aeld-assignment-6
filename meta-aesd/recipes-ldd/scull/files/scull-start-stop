@@ -78,7 +78,7 @@ function load_device () {
         MAJOR=`awk "\\$2==\"$DEVICE\" {print \\$1}" /proc/devices`
         remove_files $FILES
         create_files $FILES
-        device_specific_post_load
+#        device_specific_post_load
     else
         echo " FAILED!"
      fi
@@ -86,7 +86,7 @@ function load_device () {
 
 # Unload and remove files
 function unload_device () {
-    device_specific_pre_unload
+#    device_specific_pre_unload
     /sbin/rmmod $DEVICE
     remove_files $FILES
 }
