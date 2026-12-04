@@ -29,7 +29,7 @@ module_load() {
   device=$1
 
   echo "Loading ${module}"
-  modprobe ${module} || return 1
+  insmod ${module} || return 1
 
   # Get the major number (allocated by the driver) from /proc/devices
   major=$(awk "\$2==\"${module}\" {print \$1}" /proc/devices)
